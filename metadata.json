@@ -1,0 +1,6 @@
+{
+  "name": "Cidade CSC - Reuniões Estratégicas 2026",
+  "description": "Pesquisa NPS (Net Promoter Score) de satisfação para as Reuniões Estratégicas 2026 do Cidade CSC.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
