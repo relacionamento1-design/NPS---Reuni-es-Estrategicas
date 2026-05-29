@@ -24,62 +24,61 @@ export default function BrandHeader({ compact = false }: BrandHeaderProps) {
           xmlns="http://www.w3.org/2000/svg"
         >
           <defs>
-            {/* Rounded hexagon path template */}
+            {/* Rounded hexagon path template centered at (0,0) */}
             <path
               id="hex-shape"
-              d="M 100,16 
-                 C 107,16 112,19 116,22
-                 L 174,56
-                 C 179,59 184,65 184,72
-                 L 184,140
-                 C 184,147 179,153 174,156
-                 L 116,190
-                 C 112,193 107,196 100,196
-                 C 93,196 88,193 84,190
-                 L 26,156
-                 C 21,153 16,147 16,140
-                 L 16,72
-                 C 16,65 21,59 26,56
-                 L 84,22
-                 C 88,19 93,16 100,16 Z"
+              d="M 0,-90
+                 C 7,-90 12,-87 16,-84
+                 L 74,-50
+                 C 79,-47 84,-41 84,-34
+                 L 84,34
+                 C 84,41 79,47 74,50
+                 L 16,84
+                 C 12,87 7,90 0,90
+                 C -7,90 -12,87 -16,84
+                 L -74,50
+                 C -79,47 -84,41 -84,34
+                 L -84,-34
+                 C -84,-41 -79,-47 -74,-50
+                 L -16,-84
+                 C -12,-87 -7,-90 0,-90 Z"
             />
             {/* Inward shadow for text container */}
             <filter id="soft-shadow" x="-10%" y="-10%" width="120%" height="120%">
-              <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="#000000" floodOpacity="0.18" />
+               <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="#000000" floodOpacity="0.18" />
             </filter>
           </defs>
 
-          {/* BACKGROUND LAYERS - Overlapping Rotated and Colored Hexagons at 45° intervals for perfect symmetry */}
+          {/* BACKGROUND LAYERS - Overlapping Rotated and Colored Hexagons centered at (0,0) then translated to center (100, 110) */}
           {/* 0° (Top) - Orange */}
-          <use href="#hex-shape" fill="#ee7d22" opacity="0.85" transform="translate(100, 110) rotate(0) translate(0, -12) scale(0.96) translate(-100, -110)" />
+          <use href="#hex-shape" fill="#ee7d22" opacity="0.85" transform="translate(100, 110) rotate(0) translate(0, -14) scale(0.96)" />
           
           {/* 45° (Top-Right) - Lime Green */}
-          <use href="#hex-shape" fill="#a5d236" opacity="0.85" transform="translate(100, 110) rotate(45) translate(0, -12) scale(0.96) translate(-100, -110)" />
+          <use href="#hex-shape" fill="#a5d236" opacity="0.85" transform="translate(100, 110) rotate(45) translate(0, -14) scale(0.96)" />
           
           {/* 90° (Right) - Teal */}
-          <use href="#hex-shape" fill="#21b19f" opacity="0.85" transform="translate(100, 110) rotate(90) translate(0, -12) scale(0.96) translate(-100, -110)" />
+          <use href="#hex-shape" fill="#16b4a3" opacity="0.85" transform="translate(100, 110) rotate(90) translate(0, -14) scale(0.96)" />
           
-          {/* 135° (Bottom-Right) - Blue */}
-          <use href="#hex-shape" fill="#0082c8" opacity="0.85" transform="translate(100, 110) rotate(135) translate(0, -12) scale(0.96) translate(-100, -110)" />
+          {/* 135° (Bottom-Right) - Light Blue */}
+          <use href="#hex-shape" fill="#009fe3" opacity="0.85" transform="translate(100, 110) rotate(135) translate(0, -14) scale(0.96)" />
           
-          {/* 180° (Bottom) - Dark Navy/Royal */}
-          <use href="#hex-shape" fill="#1d3f94" opacity="0.85" transform="translate(100, 110) rotate(180) translate(0, -12) scale(0.96) translate(-100, -110)" />
+          {/* 180° (Bottom) - Dark Royal Blue */}
+          <use href="#hex-shape" fill="#1b4096" opacity="0.85" transform="translate(100, 110) rotate(180) translate(0, -14) scale(0.96)" />
           
-          {/* 225° (Bottom-Left) - Indigo/Deep Navy */}
-          <use href="#hex-shape" fill="#122a61" opacity="0.85" transform="translate(100, 110) rotate(225) translate(0, -12) scale(0.96) translate(-100, -110)" />
+          {/* 225° (Bottom-Left) - Deep Indigo */}
+          <use href="#hex-shape" fill="#122a61" opacity="0.85" transform="translate(100, 110) rotate(225) translate(0, -14) scale(0.96)" />
           
           {/* 270° (Left) - Purple */}
-          <use href="#hex-shape" fill="#7c5cb4" opacity="0.85" transform="translate(100, 110) rotate(270) translate(0, -12) scale(0.96) translate(-100, -110)" />
+          <use href="#hex-shape" fill="#76509f" opacity="0.85" transform="translate(100, 110) rotate(270) translate(0, -14) scale(0.96)" />
           
-          {/* 315° (Top-Left) - Magenta/Plum */}
-          <use href="#hex-shape" fill="#bc3c8e" opacity="0.85" transform="translate(100, 110) rotate(315) translate(0, -12) scale(0.96) translate(-100, -110)" />
+          {/* No 315° shape since the real logo has a white background gap here (between orange top and purple left) */}
 
           {/* FRONT LAYER - Solid White Rounded Hexagon container */}
           <use 
             href="#hex-shape" 
             fill="#ffffff" 
             filter="url(#soft-shadow)"
-            transform="translate(100, 110) scale(0.72) translate(-100, -110)" 
+            transform="translate(100, 110) scale(0.72)" 
           />
 
           {/* BRAND TYPOGRAPHY INSIDE THE WHITE HEXAGON */}

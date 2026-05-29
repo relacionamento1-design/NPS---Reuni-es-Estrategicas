@@ -86,12 +86,12 @@ export default function App() {
       <div className="absolute bottom-1/4 right-1/10 w-96 h-96 bg-csc-green/5 rounded-full blur-3xl pointer-events-none" />
 
       {/* Top Header Segment */}
-      <header className="w-full max-w-6xl mx-auto px-4 pt-4 sm:pt-8 pb-2 sm:pb-4 flex flex-col sm:flex-row items-center justify-between gap-4 relative z-20">
+      <header className="w-full max-w-6xl mx-auto px-4 pt-4 sm:pt-8 pb-2 sm:pb-4 flex flex-col items-center justify-center gap-4 relative z-20">
         <BrandHeader compact={showDashboard} />
         
         {/* Quick info badges or quick back options */}
-        <div className="flex items-center gap-2">
-          {showDashboard ? (
+        <div className="sm:absolute sm:right-6 sm:top-8 flex items-center gap-2">
+          {showDashboard && (
             <button
               id="back_to_form_pill"
               onClick={() => setShowDashboard(false)}
@@ -99,25 +99,6 @@ export default function App() {
             >
               <span>Voltar para Pesquisa</span>
             </button>
-          ) : (
-            <div className="flex items-center gap-2">
-              {/* Quick feedback score preview (Only visible to admin preview if responses exist) */}
-              {responses.length > 0 && (
-                <div 
-                  id="admin_nps_badge_pill"
-                  onClick={() => setShowPasscodeModal(true)}
-                  className="px-3 py-1.5 bg-csc-navy-900 hover:bg-csc-navy-800 border border-csc-navy-800 rounded-lg text-[11px] text-gray-400 cursor-pointer flex items-center gap-1.5 transition-all duration-300"
-                  title="Clique para ir ao painel administrativo"
-                >
-                  <Database className="h-3.5 w-3.5 text-csc-blue" />
-                  <span>NPS:</span>
-                  <span className={`font-bold ${stats.npsScore >= 75 ? 'text-csc-green' : stats.npsScore >= 50 ? 'text-csc-blue' : 'text-csc-orange'}`}>
-                    {stats.npsScore > 0 ? `+${stats.npsScore}` : stats.npsScore}
-                  </span>
-                  <span>({responses.length} resp.)</span>
-                </div>
-              )}
-            </div>
           )}
         </div>
       </header>
@@ -151,11 +132,6 @@ export default function App() {
         
         {/* Passcode Trigger for administration */}
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-1.5 bg-csc-navy-900 border border-csc-navy-800 px-2.5 py-1 rounded text-[10px] text-gray-400">
-            <Info className="h-3 w-3 text-csc-blue flex-shrink-0" />
-            <span>Código de acesso administrativo para testes: <strong className="text-white">csc2026</strong></span>
-          </div>
-
           <button
             id="admin_access_trigger_btn"
             onClick={() => {
