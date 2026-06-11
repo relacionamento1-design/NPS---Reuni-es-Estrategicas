@@ -18,6 +18,7 @@ const MOCK_DAYS_AGO = (days: number) => {
 const INITIAL_MOCK_RESPONSES: NPSResponse[] = [
   {
     id: 'mock-1',
+    selectedCity: 'Niterói',
     scoreReception: 5,
     scoreReturn: 5,
     category: 'promoter',
@@ -30,6 +31,7 @@ const INITIAL_MOCK_RESPONSES: NPSResponse[] = [
   },
   {
     id: 'mock-2',
+    selectedCity: 'Santos',
     scoreReception: 5,
     scoreReturn: 4,
     category: 'promoter',
@@ -42,6 +44,7 @@ const INITIAL_MOCK_RESPONSES: NPSResponse[] = [
   },
   {
     id: 'mock-3',
+    selectedCity: 'São José dos Campos',
     scoreReception: 4,
     scoreReturn: 3,
     category: 'passive',
@@ -54,6 +57,7 @@ const INITIAL_MOCK_RESPONSES: NPSResponse[] = [
   },
   {
     id: 'mock-4',
+    selectedCity: 'Porto Alegre',
     scoreReception: 3,
     scoreReturn: 2,
     category: 'detractor',
@@ -66,6 +70,7 @@ const INITIAL_MOCK_RESPONSES: NPSResponse[] = [
   },
   {
     id: 'mock-5',
+    selectedCity: 'Belém',
     scoreReception: 5,
     scoreReturn: 5,
     category: 'promoter',
@@ -78,6 +83,7 @@ const INITIAL_MOCK_RESPONSES: NPSResponse[] = [
   },
   {
     id: 'mock-6',
+    selectedCity: 'Aracaju',
     scoreReception: 4,
     scoreReturn: 3,
     category: 'passive',
@@ -255,6 +261,7 @@ export function clearAllStoredResponses(): void {
 export function downloadCSV(responses: NPSResponse[]): void {
   const headers = [
     'ID',
+    'Cidade Participante',
     'Nota Recepcao e Relacionamento (0 a 5)',
     'Nota Desejo de Participar Novamente (0 a 5)',
     'Categoria Retorno',
@@ -268,6 +275,7 @@ export function downloadCSV(responses: NPSResponse[]): void {
 
   const rows = responses.map(r => [
     r.id,
+    `"${(r.selectedCity || '').replace(/"/g, '""')}"`,
     r.scoreReception,
     r.scoreReturn,
     r.category === 'promoter' ? 'Promotor' : r.category === 'passive' ? 'Neutro' : 'Detrator',

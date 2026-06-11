@@ -5,6 +5,7 @@
 
 export interface NPSResponse {
   id: string;
+  selectedCity: string; // Cidade participante
   scoreReception: number; // 0 to 5 (Recepção e relacionamento)
   scoreReturn: number;    // 0 to 5 (Desejo de participar novamente)
   category: 'detractor' | 'passive' | 'promoter'; // derived from scoreReturn to preserve high-level metrics

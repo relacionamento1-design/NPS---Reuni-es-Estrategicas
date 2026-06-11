@@ -16,15 +16,40 @@ import {
   User, 
   Mail, 
   CornerDownLeft, 
-  Sparkles
+  Sparkles,
+  MapPin,
+  Search,
+  Ticket,
+  ExternalLink
 } from 'lucide-react';
 
 interface NPSWizardFormProps {
   onSuccess: () => void;
 }
 
+const CITIES = [
+  'Ponta Porã',
+  'Santana de Parnaíba',
+  'Santos',
+  'São José dos Pinhais',
+  'Niterói',
+  'Porto Alegre',
+  'Senador Canedo',
+  'São Luís',
+  'Criciúma',
+  'Caxias do Sul',
+  'Lucas do Rio Verde',
+  'Santa Rita do Sapucaí',
+  'Aracaju',
+  'Pato Branco',
+  'São José dos Campos',
+  'Belém'
+].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
 export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
   const [step, setStep] = useState<number>(0);
+  const [selectedCity, setSelectedCity] = useState<string>('');
+  const [citySearch, setCitySearch] = useState<string>('');
   const [scoreReception, setScoreReception] = useState<number | null>(null);
   const [scoreReturn, setScoreReturn] = useState<number | null>(null);
   const [comment, setComment] = useState<string>('');
@@ -35,7 +60,9 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
 
   // Restart complete survey state
   const handleReset = () => {
-    setStep(1); // Advancing immediately to first question on restart
+    setStep(1); // Advancing immediately to city selection on restart
+    setSelectedCity('');
+    setCitySearch('');
     setScoreReception(null);
     setScoreReturn(null);
     setComment('');
@@ -44,11 +71,19 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
     setCompany('');
   };
 
+  // City selection handler
+  const handleCitySelect = (city: string) => {
+    setSelectedCity(city);
+    setTimeout(() => {
+      setStep(2);
+    }, 280);
+  };
+
   // Score selection for Question 1 (Recepção)
   const handleReceptionScoreSelect = (value: number) => {
     setScoreReception(value);
     setTimeout(() => {
-      setStep(2);
+      setStep(3);
     }, 280);
   };
 
@@ -56,20 +91,21 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
   const handleReturnScoreSelect = (value: number) => {
     setScoreReturn(value);
     setTimeout(() => {
-      setStep(3);
+      setStep(4);
     }, 280);
   };
 
   // General submission handler saving to LocalStorage
   const handleSubmitSurvey = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (scoreReception === null || scoreReturn === null) return;
+    if (!selectedCity || scoreReception === null || scoreReturn === null) return;
 
     setIsSubmitting(true);
 
     try {
       // Form complete response data
       const data: Omit<NPSResponse, 'id' | 'timestamp' | 'category'> = {
+        selectedCity,
         scoreReception,
         scoreReturn,
         comment,
@@ -83,7 +119,7 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
       saveResponse(data);
       
       // Advance to success screen
-      setStep(5);
+      setStep(6);
       onSuccess();
     } catch (err) {
       console.error('Erro ao guardar avaliação:', err);
@@ -92,15 +128,19 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
     }
   };
 
+  const filteredCities = CITIES.filter(city =>
+    city.toLowerCase().includes(citySearch.toLowerCase())
+  );
+
   return (
     <div className="w-full max-w-xl mx-auto bg-csc-navy-900 border border-csc-navy-800 rounded-2xl p-4 sm:p-6 md:p-8 shadow-2xl relative overflow-hidden transition-all duration-300 animate-fade-in">
       
-      {/* Tiny subtle top progress bar starting from step 1 to 4 */}
-      {step >= 1 && step <= 4 && (
+      {/* Tiny subtle top progress bar starting from step 1 to 5 */}
+      {step >= 1 && step <= 5 && (
         <div className="absolute top-0 inset-x-0 h-1 bg-csc-navy-950 flex">
           <div 
             className="h-full bg-gradient-to-r from-csc-blue to-csc-green transition-all duration-300"
-            style={{ width: `${(step / 4) * 100}%` }}
+            style={{ width: `${(step / 5) * 100}%` }}
           />
         </div>
       )}
@@ -145,11 +185,12 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
         </div>
       )}
 
-      {/* STEP 1: SCORE COOPERATIVE RECEPTION EVALUATION (0 to 5) */}
+      {/* STEP 1: CITY SELECTION */}
       {step === 1 && (
         <div className="animate-fade-in">
           {/* Back button */}
           <button 
+            type="button"
             id="back_to_welcome_btn" 
             onClick={() => setStep(0)}
             className="flex items-center gap-1 text-xs text-gray-500 hover:text-white transition mb-6"
@@ -159,7 +200,89 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
           </button>
 
           <span className="text-csc-blue text-xs font-semibold uppercase tracking-wider block font-mono">
-            Pergunta 1 de 3
+            Etapa 1 de 5
+          </span>
+          <h2 className="text-lg md:text-xl font-heading font-extrabold text-white mt-1 leading-snug">
+            Em qual cidade você participou do evento?
+          </h2>
+
+          {/* Search input */}
+          <div className="mt-4 relative">
+            <Search className="absolute left-3.5 top-3 h-4.5 w-4.5 text-gray-500" />
+            <input
+              id="city_search_input"
+              type="text"
+              placeholder="Buscar cidade..."
+              value={citySearch}
+              onChange={(e) => setCitySearch(e.target.value)}
+              className="w-full bg-csc-navy-950 text-sm pl-11 pr-4 py-2.5 rounded-xl border border-csc-navy-800 focus:outline-none focus:ring-1 focus:ring-csc-blue focus:border-csc-blue text-white placeholder-gray-500"
+            />
+          </div>
+
+          {/* Scrollable list or grid of cities */}
+          <div className="mt-4 max-h-[220px] overflow-y-auto pr-1 space-y-1.5 scrollbar-thin scrollbar-thumb-csc-navy-800 hover:scrollbar-thumb-csc-navy-700">
+            {filteredCities.length > 0 ? (
+              filteredCities.map((city) => {
+                const isSelected = selectedCity === city;
+                return (
+                  <button
+                    key={city}
+                    type="button"
+                    id={`city_btn_${city.replace(/\s+/g, '_').toLowerCase()}`}
+                    onClick={() => handleCitySelect(city)}
+                    className={`w-full text-left px-4 py-3 rounded-xl border transition-all duration-200 flex items-center justify-between text-sm group ${
+                      isSelected 
+                        ? 'bg-csc-blue/15 border-csc-blue text-white font-medium' 
+                        : 'bg-csc-navy-950 border-csc-navy-800 hover:border-csc-navy-700 text-gray-300'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <MapPin className={`h-4.5 w-4.5 transition-colors ${isSelected ? 'text-csc-blue' : 'text-gray-500 group-hover:text-csc-blue'}`} />
+                      <span>{city}</span>
+                    </div>
+                    {isSelected && (
+                      <Check className="h-4.5 w-4.5 text-csc-blue" />
+                    )}
+                  </button>
+                );
+              })
+            ) : (
+              <p className="text-gray-500 text-xs text-center py-4">Nenhuma cidade encontrada.</p>
+            )}
+          </div>
+
+          {/* Confirm Button */}
+          <div className="mt-6 flex justify-end">
+            <button
+              id="city_confirm_btn"
+              type="button"
+              disabled={!selectedCity}
+              onClick={() => setStep(2)}
+              className="w-full sm:w-auto px-6 py-3 bg-csc-blue disabled:bg-csc-navy-850 hover:bg-csc-blue/90 text-csc-navy-950 disabled:text-gray-600 font-bold rounded-xl transition flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed text-xs sm:text-sm"
+            >
+              <span>Avançar para Perguntas</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* STEP 2: SCORE COOPERATIVE RECEPTION EVALUATION (0 to 5) */}
+      {step === 2 && (
+        <div className="animate-fade-in">
+          {/* Back button */}
+          <button 
+            type="button"
+            id="back_to_city_btn" 
+            onClick={() => setStep(1)}
+            className="flex items-center gap-1 text-xs text-gray-500 hover:text-white transition mb-6"
+          >
+            <ChevronLeft className="h-3.5 w-3.5" />
+            <span>Voltar para escolha de cidade ({selectedCity})</span>
+          </button>
+
+          <span className="text-csc-blue text-xs font-semibold uppercase tracking-wider block font-mono">
+            Etapa 2 de 5
           </span>
           <h2 className="text-lg md:text-xl font-heading font-extrabold text-white mt-1 leading-snug">
             De 0 a 5, como você avalia a recepção e o relacionamento com a nossa equipe durante todo o evento?
@@ -185,6 +308,7 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
 
               return (
                 <button
+                  type="button"
                   key={num}
                   id={`reception_btn_${num}`}
                   onClick={() => handleReceptionScoreSelect(num)}
@@ -212,13 +336,14 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
         </div>
       )}
 
-      {/* STEP 2: QUESTION 2 - RETURN INTERACTIVE INVOLVEMENT (0 to 5) */}
-      {step === 2 && (
+      {/* STEP 3: QUESTION 2 - RETURN INTERACTIVE INVOLVEMENT (0 to 5) */}
+      {step === 3 && (
         <div className="animate-fade-in">
           {/* Back button */}
           <button 
+            type="button"
             id="back_to_reception_btn" 
-            onClick={() => setStep(1)}
+            onClick={() => setStep(2)}
             className="flex items-center gap-1 text-xs text-gray-500 hover:text-white transition mb-6"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
@@ -226,7 +351,7 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
           </button>
 
           <span className="text-csc-blue text-xs font-semibold uppercase tracking-wider block font-mono">
-            Pergunta 2 de 3
+            Etapa 3 de 5
           </span>
           <h2 className="text-lg md:text-xl font-heading font-extrabold text-white mt-1 leading-snug">
             Grandes parcerias merecem novos capítulos. De 0 a 5, qual é o seu interesse em participar novamente de uma próxima edição do nosso evento?
@@ -252,6 +377,7 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
 
               return (
                 <button
+                  type="button"
                   key={num}
                   id={`return_btn_${num}`}
                   onClick={() => handleReturnScoreSelect(num)}
@@ -279,13 +405,14 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
         </div>
       )}
 
-      {/* STEP 3: QUESTION 3 - QUALITATIVE COMMENTARY TEXTAREA (0 to 5) */}
-      {step === 3 && (
+      {/* STEP 4: QUESTION 3 - QUALITATIVE COMMENTARY TEXTAREA */}
+      {step === 4 && (
         <div className="animate-fade-in">
           {/* Back button */}
           <button 
+            type="button"
             id="back_to_return_btn" 
-            onClick={() => setStep(2)}
+            onClick={() => setStep(3)}
             className="flex items-center gap-1 text-xs text-gray-500 hover:text-white transition mb-6"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
@@ -293,7 +420,7 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
           </button>
 
           <span className="text-csc-blue text-xs font-semibold uppercase tracking-wider block font-mono">
-            Pergunta 3 de 3
+            Etapa 4 de 5
           </span>
           <h2 className="text-lg md:text-xl font-heading font-extrabold text-white mt-1 leading-snug">
             Para nos ajudar a evoluir: qual detalhe correu muito bem na sua participação e o que podemos melhorar na organização do evento para as próximas edições?
@@ -316,15 +443,17 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
 
           <div className="flex gap-3 mt-8">
             <button
+              type="button"
               id="comment_skip_btn"
-              onClick={() => setStep(4)}
+              onClick={() => setStep(5)}
               className="flex-1 py-3.5 bg-csc-navy-950 border border-csc-navy-800 hover:border-csc-navy-700 hover:bg-csc-navy-900 text-gray-400 font-bold rounded-xl transition text-sm cursor-pointer"
             >
               Pular comentário
             </button>
             <button
+              type="button"
               id="comment_continue_btn"
-              onClick={() => setStep(4)}
+              onClick={() => setStep(5)}
               className="flex-1 py-3.5 bg-csc-blue hover:bg-csc-blue/90 text-csc-navy-950 font-bold rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>Continuar</span>
@@ -334,14 +463,14 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
         </div>
       )}
 
-      {/* STEP 4: CONTACT IDENTIFICATION (OPTIONAL) */}
-      {step === 4 && (
+      {/* STEP 5: CONTACT IDENTIFICATION (OPTIONAL) */}
+      {step === 5 && (
         <form onSubmit={handleSubmitSurvey} className="animate-fade-in block">
           {/* Back button */}
           <button 
             id="back_to_comment_btn"
             type="button" 
-            onClick={() => setStep(3)}
+            onClick={() => setStep(4)}
             className="flex items-center gap-1 text-xs text-gray-500 hover:text-white transition mb-6"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
@@ -349,7 +478,7 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
           </button>
 
           <span className="text-csc-blue text-xs font-semibold uppercase tracking-wider block font-mono">
-            Dados para Contato
+            Etapa 5 de 5
           </span>
           <h2 className="text-lg md:text-xl font-heading font-extrabold text-white mt-1 leading-snug">
             Quer se identificar? (Opcional)
@@ -432,13 +561,13 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
         </form>
       )}
 
-      {/* STEP 5: SUCCESS & FEEDBACK THANK YOU */}
-      {step === 5 && (
-        <div className="flex flex-col items-center text-center py-6 animate-fade-in">
-          <div className="relative mb-6">
+      {/* STEP 6: SUCCESS & FEEDBACK THANK YOU */}
+      {step === 6 && (
+        <div className="flex flex-col items-center text-center py-4 animate-fade-in">
+          <div className="relative mb-4">
             <div className="absolute inset-0 bg-csc-green/20 blur-xl rounded-full" />
-            <div className="h-16 w-16 bg-csc-green/10 border border-csc-green/30 rounded-full flex items-center justify-center text-csc-green relative z-10 animate-scale-up">
-              <Check className="h-8 w-8 stroke-[3]" />
+            <div className="h-14 w-14 bg-csc-green/10 border border-csc-green/30 rounded-full flex items-center justify-center text-csc-green relative z-10 animate-scale-up">
+              <Check className="h-7 w-7 stroke-[3]" />
             </div>
           </div>
 
@@ -446,15 +575,48 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
             Avaliação Registrada!
           </h2>
           
-          <p className="text-gray-400 text-sm mt-3.5 leading-relaxed max-w-sm">
-            Muito obrigado por compartilhar sua experiência de participar das <strong>Reuniões Estratégicas 2026</strong>! Suas respostas ajudam a consolidar as ações do <strong>Cidade CSC</strong>.
+          <p className="text-gray-300 text-xs sm:text-sm mt-3 leading-relaxed max-w-sm">
+            Muito obrigado por compartilhar sua experiência de participar das <strong>Reuniões Estratégicas 2026</strong> na cidade de <strong>{selectedCity}</strong>! Suas respostas ajudam a consolidar e planejar as futuras ações da nossa rede.
           </p>
 
-          <p className="text-[10px] text-gray-500 mt-4 font-mono">
+          {/* Courtesy Ticket Reward Banner */}
+          <div className="w-full mt-6 p-5 bg-gradient-to-br from-csc-navy-950 to-csc-navy-900 border border-csc-blue/30 rounded-2xl text-left relative overflow-hidden group">
+            <div className="absolute -top-6 -right-6 opacity-5 group-hover:opacity-10 transition-opacity">
+              <Ticket className="h-24 w-24 text-csc-blue" />
+            </div>
+            
+            <div className="flex items-center gap-1.5 text-csc-blue font-bold text-[10px] uppercase tracking-wider mb-2 font-mono">
+              <Ticket className="h-4 w-4 animate-pulse text-csc-green" />
+              <span>Sua Cortesia Exclusiva</span>
+            </div>
+            
+            <h3 className="text-white font-heading font-extrabold text-base mb-1">
+              Ingresso Cortesia - Cidade CSC
+            </h3>
+            
+            <p className="text-gray-400 text-[11px] sm:text-xs leading-relaxed mb-4">
+              Garantimos seu acesso gratuito para o <strong>Cidade CSC</strong> nos dias <strong>17 e 18 de novembro</strong>. Retire sua cortesia clicando no botão abaixo:
+            </p>
+            
+            <div className="flex justify-center w-full mt-2">
+              <a
+                id="redeem_ticket_btn"
+                href="https://www.sympla.com.br/evento/p3c-regional-nordeste-2026/3289120?d=25OFFREVISTAOEMPREITEIRO"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-csc-blue to-csc-green hover:from-csc-blue/90 hover:to-csc-green/90 text-csc-navy-950 font-heading font-bold rounded-lg text-xs tracking-wide shadow-lg shadow-csc-blue/10 transform hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer"
+              >
+                <span>Clique aqui para resgatar seu ingresso</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          </div>
+
+          <p className="text-[10px] text-gray-500 mt-6 font-mono">
             Conformidade LGPD: Respostas criptografadas localmente.
           </p>
 
-          <div className="w-full h-[1px] bg-csc-navy-800 my-8" />
+          <div className="w-full h-[1px] bg-csc-navy-800 my-6" />
 
           {/* Quick restart option */}
           <button
