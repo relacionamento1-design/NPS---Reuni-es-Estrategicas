@@ -354,7 +354,7 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
             Etapa 3 de 5
           </span>
           <h2 className="text-lg md:text-xl font-heading font-extrabold text-white mt-1 leading-snug">
-            Grandes parcerias merecem novos capítulos. De 0 a 5, qual é o seu interesse em participar novamente de uma próxima edição do nosso evento?
+            De 0 a 5, qual é o seu interesse em participar novamente de uma próxima edição do nosso evento?
           </h2>
 
           {/* Scale 0 to 5 return buttons */}
@@ -601,7 +601,7 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
             <div className="flex justify-center w-full mt-2">
               <a
                 id="redeem_ticket_btn"
-                href="https://www.sympla.com.br/evento/p3c-regional-nordeste-2026/3289120?d=25OFFREVISTAOEMPREITEIRO"
+                href="https://www.sympla.com.br/evento__3154296?d=csc26_pal_erep26"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-csc-blue to-csc-green hover:from-csc-blue/90 hover:to-csc-green/90 text-csc-navy-950 font-heading font-bold rounded-lg text-xs tracking-wide shadow-lg shadow-csc-blue/10 transform hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer"
@@ -612,7 +612,7 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
             </div>
           </div>
 
-          <p className="text-[10px] text-gray-500 mt-6 font-mono">
+          <p className="text-[9px] text-gray-600 mt-5 font-mono">
             Conformidade LGPD: Respostas criptografadas localmente.
           </p>
 

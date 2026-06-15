@@ -123,15 +123,15 @@ export default function App() {
       </main>
 
       {/* Footer copyright segment */}
-      <footer className="w-full max-w-6xl mx-auto px-4 py-6 flex flex-col md:flex-row items-center justify-between border-t border-csc-navy-900 gap-3 relative z-20 text-xs text-gray-500">
-        <div className="text-center md:text-left">
+      <footer className="w-full max-w-6xl mx-auto px-4 py-6 flex flex-col items-center justify-center border-t border-csc-navy-900/40 gap-2 relative z-20 text-[10px] text-gray-600">
+        <div className="text-center">
           <span>&copy; {new Date().getFullYear()} </span>
-          <span className="font-semibold text-gray-400">Cidade CSC - Reuniões Estratégicas 2026.</span>
+          <span className="font-semibold text-gray-500">Cidade CSC - Reuniões Estratégicas 2026.</span>
           <span> Todos os direitos reservados.</span>
         </div>
         
         {/* Passcode Trigger for administration */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center">
           <button
             id="admin_access_trigger_btn"
             onClick={() => {
@@ -141,17 +141,17 @@ export default function App() {
                 setShowPasscodeModal(true);
               }
             }}
-            className="flex items-center gap-1 text-gray-500 hover:text-csc-blue font-semibold transition"
+            className="flex items-center gap-1 text-gray-600 hover:text-csc-blue font-semibold transition"
             title="Acessar painel administrativo"
           >
             {showDashboard ? (
               <>
-                <Unlock className="h-3.5 w-3.5" />
+                <Unlock className="h-3 w-3" />
                 <span>Bloquear</span>
               </>
             ) : (
               <>
-                <Settings className="h-3.5 w-3.5" />
+                <Settings className="h-3 w-3" />
                 <span>Painel</span>
               </>
             )}
@@ -192,10 +192,10 @@ export default function App() {
                 <input
                   id="passcode_input_field"
                   type="password"
-                  placeholder="Senha padrão (csc2026)"
+                  placeholder="Digite o código de acesso administrativo"
                   value={passcodeInput}
                   onChange={(e) => setPasscodeInput(e.target.value)}
-                  className="w-full bg-csc-navy-950 text-center py-3 text-lg border border-csc-navy-800 focus:outline-none focus:ring-1 focus:ring-csc-blue focus:border-csc-blue text-white rounded-xl placeholder-gray-600 tracking-widest font-mono"
+                  className="w-full bg-csc-navy-950 text-center py-3 text-sm border border-csc-navy-800 focus:outline-none focus:ring-1 focus:ring-csc-blue focus:border-csc-blue text-white rounded-xl placeholder-gray-600 tracking-wide font-sans"
                   autoFocus
                 />
                 
