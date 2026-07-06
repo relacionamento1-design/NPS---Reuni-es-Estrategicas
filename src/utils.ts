@@ -96,24 +96,45 @@ const INITIAL_MOCK_RESPONSES: NPSResponse[] = [
   }
 ];
 
-export function getStoredResponses(): NPSResponse[] {
+export async function getStoredResponses(): Promise<NPSResponse[]> {
+  const { supabase } = await import('./supabaseClient');
+  
   try {
-    const data = localStorage.getItem(LOCAL_STORAGE_KEY);
-    if (!data) {
-      // Initialize with mock data
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(INITIAL_MOCK_RESPONSES));
-      return INITIAL_MOCK_RESPONSES;
+    const { data, error } = await supabase
+      .from('nps_evento_reunioes_estrategicas_2026')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('Erro ao buscar respostas do Supabase:', error);
+      return [];
     }
-    return JSON.parse(data);
+
+    if (!data) return [];
+
+    // Map Supabase columns to frontend expected types if needed
+    return data.map((row: any) => ({
+      id: row.id,
+      selectedCity: row.selected_city || row.selectedCity || '',
+      scoreReception: row.score_reception ?? row.scoreReception ?? 0,
+      scoreReturn: row.score_return ?? row.scoreReturn ?? 0,
+      category: row.category,
+      comment: row.comment || '',
+      respondentName: row.respondent_name || row.respondentName || '',
+      respondentEmail: row.respondent_email || row.respondentEmail || '',
+      respondentCompany: row.respondent_company || row.respondentCompany || '',
+      timestamp: row.created_at || row.timestamp || new Date().toISOString(),
+      device: row.device || 'desktop'
+    }));
   } catch (error) {
-    console.error('Erro ao ler respostas do localStorage:', error);
-    return INITIAL_MOCK_RESPONSES;
+    console.error('Erro de conexão ao buscar respostas:', error);
+    return []; // Supabase is the single source of truth, do not fallback to mock
   }
 }
 
-export function saveResponse(response: Omit<NPSResponse, 'id' | 'timestamp' | 'category'>): NPSResponse {
-  const current = getStoredResponses();
-  
+export async function saveResponse(response: Omit<NPSResponse, 'id' | 'timestamp' | 'category'>): Promise<NPSResponse> {
+  const { supabase } = await import('./supabaseClient');
+
   // Categorize based on scoreReturn: 4-5 is promoter, 3 is passive, 0-2 is detractor
   let category: NPSCategory = 'passive';
   if (response.scoreReturn >= 4) {
@@ -122,15 +143,39 @@ export function saveResponse(response: Omit<NPSResponse, 'id' | 'timestamp' | 'c
     category = 'detractor';
   }
 
+  const newId = `resp_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+
+  const payload = {
+    id: newId,
+    selected_city: response.selectedCity,
+    score_reception: response.scoreReception,
+    score_return: response.scoreReturn,
+    category,
+    comment: response.comment,
+    respondent_name: response.respondentName,
+    respondent_email: response.respondentEmail,
+    respondent_company: response.respondentCompany,
+    device: response.device
+  };
+
+  const { data, error } = await supabase
+    .from('nps_evento_reunioes_estrategicas_2026')
+    .insert([payload])
+    .select()
+    .single();
+
+  if (error) {
+    console.error('Erro ao salvar no Supabase:', error);
+    throw error;
+  }
+
   const completeResponse: NPSResponse = {
     ...response,
-    id: `resp_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`,
-    timestamp: new Date().toISOString(),
+    id: data.id,
+    timestamp: data.created_at,
     category
   };
 
-  const updated = [completeResponse, ...current];
-  localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(updated));
   return completeResponse;
 }
 
@@ -253,8 +298,17 @@ export function detectDevice(): 'mobile' | 'desktop' | 'tablet' {
   return 'desktop';
 }
 
-export function clearAllStoredResponses(): void {
-  localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify([]));
+export async function clearAllStoredResponses(): Promise<void> {
+  const { supabase } = await import('./supabaseClient');
+  const { error } = await supabase
+    .from('nps_evento_reunioes_estrategicas_2026')
+    .delete()
+    .neq('id', '0'); // Delete all records
+    
+  if (error) {
+    console.error('Erro ao limpar base no Supabase:', error);
+    throw error;
+  }
 }
 
 // Generates and triggers downloading a clean Excel-compatible CSV file of submissions

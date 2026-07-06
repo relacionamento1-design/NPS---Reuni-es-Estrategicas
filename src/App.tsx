@@ -30,19 +30,19 @@ export default function App() {
   // Custom temporary notification after a successful survey submission
   const [showSuccessToast, setShowSuccessToast] = useState<boolean>(false);
 
-  // Load responses from LocalStorage on mount
+  // Load responses from Supabase on mount
   useEffect(() => {
     refreshData();
   }, []);
 
-  const refreshData = () => {
-    const data = getStoredResponses();
+  const refreshData = async () => {
+    const data = await getStoredResponses();
     setResponses(data);
   };
 
   // Submit survey webhook / handler
-  const handleSurveySuccess = () => {
-    refreshData();
+  const handleSurveySuccess = async () => {
+    await refreshData();
     setShowSuccessToast(true);
     setTimeout(() => {
       setShowSuccessToast(false);

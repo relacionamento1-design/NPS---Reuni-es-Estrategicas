@@ -115,8 +115,8 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
         device: detectDevice()
       };
 
-      // Store response locally
-      saveResponse(data);
+      // Store response remotely
+      await saveResponse(data);
       
       // Advance to success screen
       setStep(6);

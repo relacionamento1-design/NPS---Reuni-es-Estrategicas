@@ -75,10 +75,14 @@ export default function NPSSummaryDashboard({ responses, onRefresh, onClose }: N
     return result;
   }, [responses, searchTerm, selectedCategory, sortOrder]);
 
-  const handleClearData = () => {
-    clearAllStoredResponses();
-    onRefresh();
-    setShowClearConfirm(false);
+  const handleClearData = async () => {
+    try {
+      await clearAllStoredResponses();
+      onRefresh();
+      setShowClearConfirm(false);
+    } catch (err) {
+      console.error('Erro ao limpar dados:', err);
+    }
   };
 
   // Helper colors for score pills
