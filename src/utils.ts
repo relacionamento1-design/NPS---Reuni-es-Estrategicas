@@ -101,7 +101,7 @@ export async function getStoredResponses(): Promise<NPSResponse[]> {
   
   try {
     const { data, error } = await supabase
-      .from('nps_evento_reunioes_estrategicas_2026')
+      .from('NPS Palestrantes Reuniões Estratégicas CSC')
       .select('*')
       .order('created_at', { ascending: false });
 
@@ -143,10 +143,7 @@ export async function saveResponse(response: Omit<NPSResponse, 'id' | 'timestamp
     category = 'detractor';
   }
 
-  const newId = `resp_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
-
   const payload = {
-    id: newId,
     selected_city: response.selectedCity,
     score_reception: response.scoreReception,
     score_return: response.scoreReturn,
@@ -159,7 +156,7 @@ export async function saveResponse(response: Omit<NPSResponse, 'id' | 'timestamp
   };
 
   const { data, error } = await supabase
-    .from('nps_evento_reunioes_estrategicas_2026')
+    .from('NPS Palestrantes Reuniões Estratégicas CSC')
     .insert([payload])
     .select()
     .single();
@@ -301,9 +298,9 @@ export function detectDevice(): 'mobile' | 'desktop' | 'tablet' {
 export async function clearAllStoredResponses(): Promise<void> {
   const { supabase } = await import('./supabaseClient');
   const { error } = await supabase
-    .from('nps_evento_reunioes_estrategicas_2026')
+    .from('NPS Palestrantes Reuniões Estratégicas CSC')
     .delete()
-    .neq('id', '0'); // Delete all records
+    .neq('id', -1); // Delete all records where ID != -1 (which effectively means all records for a bigint ID)
     
   if (error) {
     console.error('Erro ao limpar base no Supabase:', error);
