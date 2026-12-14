@@ -107,7 +107,8 @@ export async function getStoredResponses(): Promise<NPSResponse[]> {
 
     if (error) {
       console.error('Erro ao buscar respostas do Supabase:', error);
-      return [];
+      const local = localStorage.getItem(LOCAL_STORAGE_KEY);
+      return local ? JSON.parse(local) : [];
     }
 
     if (!data) return [];
@@ -128,13 +129,16 @@ export async function getStoredResponses(): Promise<NPSResponse[]> {
     }));
   } catch (error) {
     console.error('Erro de conexão ao buscar respostas:', error);
-    return []; // Supabase is the single source of truth, do not fallback to mock
+    try {
+      const local = localStorage.getItem(LOCAL_STORAGE_KEY);
+      return local ? JSON.parse(local) : [];
+    } catch {
+      return [];
+    }
   }
 }
 
 export async function saveResponse(response: Omit<NPSResponse, 'id' | 'timestamp' | 'category'>): Promise<NPSResponse> {
-  const { supabase } = await import('./supabaseClient');
-
   // Categorize based on scoreReturn: 4-5 is promoter, 3 is passive, 0-2 is detractor
   let category: NPSCategory = 'passive';
   if (response.scoreReturn >= 4) {
@@ -155,25 +159,41 @@ export async function saveResponse(response: Omit<NPSResponse, 'id' | 'timestamp
     device: response.device
   };
 
-  const { data, error } = await supabase
-    .from('NPS Palestrantes Reuniões Estratégicas CSC')
-    .insert([payload])
-    .select()
-    .single();
+  try {
+    const { supabase } = await import('./supabaseClient');
+    const { data, error } = await supabase
+      .from('NPS Palestrantes Reuniões Estratégicas CSC')
+      .insert([payload])
+      .select()
+      .single();
 
-  if (error) {
-    console.error('Erro ao salvar no Supabase:', error);
-    throw error;
+    if (error) {
+      throw error;
+    }
+
+    return {
+      ...response,
+      id: data.id,
+      timestamp: data.created_at,
+      category
+    };
+  } catch (err) {
+    console.error('Erro ao salvar no Supabase, salvando localmente:', err);
+    const fallbackResponse: NPSResponse = {
+      ...response,
+      id: `local-${Date.now()}`,
+      timestamp: new Date().toISOString(),
+      category
+    };
+    try {
+      const existingRaw = localStorage.getItem(LOCAL_STORAGE_KEY);
+      const existing: NPSResponse[] = existingRaw ? JSON.parse(existingRaw) : [];
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify([fallbackResponse, ...existing]));
+    } catch (storageErr) {
+      console.error('Erro ao salvar no localStorage:', storageErr);
+    }
+    return fallbackResponse;
   }
-
-  const completeResponse: NPSResponse = {
-    ...response,
-    id: data.id,
-    timestamp: data.created_at,
-    category
-  };
-
-  return completeResponse;
 }
 
 export interface NPSStats {
