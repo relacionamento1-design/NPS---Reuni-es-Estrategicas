@@ -15,7 +15,6 @@ import {
   Building2, 
   User, 
   Mail, 
-  CornerDownLeft, 
   Sparkles,
   MapPin,
   Search,
@@ -56,20 +55,8 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
   const [name, setName] = useState<string>('');
   const [email, setEmail] = useState<string>('');
   const [company, setCompany] = useState<string>('');
+  const [submitFailed, setSubmitFailed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-
-  // Restart complete survey state
-  const handleReset = () => {
-    setStep(1); // Advancing immediately to city selection on restart
-    setSelectedCity('');
-    setCitySearch('');
-    setScoreReception(null);
-    setScoreReturn(null);
-    setComment('');
-    setName('');
-    setEmail('');
-    setCompany('');
-  };
 
   // City selection handler
   const handleCitySelect = (city: string) => {
@@ -100,6 +87,8 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
     if (e) e.preventDefault();
     if (!selectedCity || scoreReception === null || scoreReturn === null) return;
 
+    if (isSubmitting) return;
+    setSubmitFailed(false);
     setIsSubmitting(true);
 
     try {
@@ -115,14 +104,12 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
         device: detectDevice()
       };
 
-      // Store response remotely
+      // Store response
       await saveResponse(data);
-      
-      // Advance to success screen
       setStep(6);
       onSuccess();
-    } catch (err) {
-      console.error('Erro ao guardar avaliação:', err);
+    } catch {
+      setSubmitFailed(true);
     } finally {
       setIsSubmitting(false);
     }
@@ -543,6 +530,11 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
             </div>
           </div>
 
+          {submitFailed && (
+            <p role="alert" className="my-4 text-sm text-red-300">
+              Não foi possível confirmar o envio. Verifique sua conexão e tente novamente sem fechar esta página.
+            </p>
+          )}
           <button
             id="submit_survey_btn"
             type="submit"
@@ -572,11 +564,11 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
           </div>
 
           <h2 className="text-xl md:text-2xl font-heading font-extrabold text-white">
-            Avaliação Registrada!
+            Agradecemos sua participação!
           </h2>
           
           <p className="text-gray-300 text-xs sm:text-sm mt-3 leading-relaxed max-w-sm">
-            Muito obrigado por compartilhar sua experiência de participar das <strong>Reuniões Estratégicas 2026</strong> na cidade de <strong>{selectedCity}</strong>! Suas respostas ajudam a consolidar e planejar as futuras ações da nossa rede.
+            Foi um prazer contar com sua presença nas <strong>Reuniões Estratégicas 2026</strong>, em <strong>{selectedCity}</strong>! Sua opinião é fundamental para aprimorarmos nossos encontros e fortalecermos as conexões da nossa rede.
           </p>
 
           {/* Courtesy Ticket Reward Banner */}
@@ -587,46 +579,32 @@ export default function NPSWizardForm({ onSuccess }: NPSWizardFormProps) {
             
             <div className="flex items-center gap-1.5 text-csc-blue font-bold text-[10px] uppercase tracking-wider mb-2 font-mono">
               <Ticket className="h-4 w-4 animate-pulse text-csc-green" />
-              <span>Sua Cortesia Exclusiva</span>
+              <span>UM CONVITE ESPECIAL PARA VOCÊ</span>
             </div>
             
             <h3 className="text-white font-heading font-extrabold text-base mb-1">
-              Ingresso Cortesia - Cidade CSC
+              Esperamos você no Cidade CSC 2027!
             </h3>
             
             <p className="text-gray-400 text-[11px] sm:text-xs leading-relaxed mb-4">
-              Garantimos seu acesso gratuito para o <strong>Cidade CSC</strong> nos dias <strong>17 e 18 de novembro</strong>. Retire sua cortesia clicando no botão abaixo:
+              Em agradecimento à sua contribuição, reservamos uma cortesia exclusiva para o <strong>Cidade CSC 2027</strong>. Será uma satisfação reencontrá-lo!
             </p>
             
             <div className="flex justify-center w-full mt-2">
               <a
                 id="redeem_ticket_btn"
-                href="https://www.sympla.com.br/evento__3154296?d=csc26_pal_erep26"
+                href="https://www.sympla.com.br/evento/cidade-csc-2027/3663688?d=csc27_cort_reunioes"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-csc-blue to-csc-green hover:from-csc-blue/90 hover:to-csc-green/90 text-csc-navy-950 font-heading font-bold rounded-lg text-xs tracking-wide shadow-lg shadow-csc-blue/10 transform hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-gradient-to-r from-csc-blue to-csc-green hover:from-csc-blue/90 hover:to-csc-green/90 text-csc-navy-950 font-heading font-bold rounded-lg text-xs tracking-wide shadow-lg shadow-csc-blue/10 transform hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer"
               >
-                <span>Clique aqui para resgatar seu ingresso</span>
+                <span>Resgatar minha cortesia</span>
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             </div>
           </div>
 
-          <p className="text-[9px] text-gray-600 mt-5 font-mono">
-            Conformidade LGPD: Respostas criptografadas localmente.
-          </p>
 
-          <div className="w-full h-[1px] bg-csc-navy-800 my-6" />
-
-          {/* Quick restart option */}
-          <button
-            id="restart_survey_btn"
-            onClick={handleReset}
-            className="px-6 py-2.5 bg-csc-navy-950 hover:bg-csc-navy-800 text-csc-blue border border-csc-blue/20 hover:border-csc-blue/40 font-bold rounded-lg transition-all duration-300 text-xs uppercase tracking-wider flex items-center gap-2 justify-center cursor-pointer"
-          >
-            <CornerDownLeft className="h-3.5 w-3.5" />
-            <span>Nova Resposta</span>
-          </button>
         </div>
       )}
     </div>
